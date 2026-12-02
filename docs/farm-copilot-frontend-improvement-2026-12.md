@@ -53,6 +53,7 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 | Ruff lint / format check | 통과 (`ruff check`, `ruff format --check`) |
 | npm audit 전체 | 취약점 발견, 아래 보안 참고 |
 | npm audit production 의존성 | 취약점 발견, 아래 보안 참고 |
+| GitHub Actions (PR #1 HEAD) | GitHub Actions API 조회 시 workflow run과 commit status가 아직 반환되지 않아 원격 CI 결과 미확인 |
 
 일반 Playwright 테스트는 Django 외부 API를 fixture로 대체한다. 기존 격리 Django 세션·CSRF·소유권 E2E와 fixture 시나리오를 구분한다. 실제 농업 외부 API, YOLO 추론 및 운영 DB는 사용하지 않았다.
 
