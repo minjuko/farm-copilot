@@ -18,7 +18,7 @@ const resetResultState = (setters) => {
 };
 
 export const useSoilAnalysis = () => {
-  const { setIsLoading } = useLoading();
+  const { beginLoading, setIsLoading } = useLoading();
   const [cropName, setCropName] = useState("");
   const [cropNames, setCropNames] = useState([]);
   const [address, setAddress] = useState("");
@@ -61,6 +61,17 @@ export const useSoilAnalysis = () => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToastMessage(message);
     toastTimer.current = setTimeout(() => setToastMessage(""), 2500);
+  };
+
+  const startGlobalLoading = () => {
+    if (beginLoading) return beginLoading();
+    setIsLoading(true);
+    let isFinished = false;
+    return () => {
+      if (isFinished) return;
+      isFinished = true;
+      setIsLoading(false);
+    };
   };
 
   useEffect(() => () => {
@@ -171,10 +182,11 @@ export const useSoilAnalysis = () => {
     }
 
     const lookupVersion = soilLookupVersion.current;
+    let finishGlobalLoading;
     try {
       soilRequestInFlight.current = true;
       setIsSoilLoading(true);
-      setIsLoading(true);
+      finishGlobalLoading = startGlobalLoading();
       resetResultState(resultSetters);
       const response = await getSoilExamData(cropName, selectedAddress.trim());
       if (lookupVersion !== soilLookupVersion.current) return;
@@ -195,10 +207,8 @@ export const useSoilAnalysis = () => {
       ));
     } finally {
       soilRequestInFlight.current = false;
-      if (isMounted.current) {
-        setIsSoilLoading(false);
-        setIsLoading(false);
-      }
+      finishGlobalLoading?.();
+      if (isMounted.current) setIsSoilLoading(false);
     }
   };
 
@@ -228,10 +238,11 @@ export const useSoilAnalysis = () => {
     }
 
     const lookupVersion = fertilizerLookupVersion.current;
+    let finishGlobalLoading;
     try {
       fertilizerRequestInFlight.current = true;
       setIsFertilizerLoading(true);
-      setIsLoading(true);
+      finishGlobalLoading = startGlobalLoading();
       const response = await getSoilFertilizerInfo(payload);
       if (!isMounted.current || lookupVersion !== fertilizerLookupVersion.current) return;
       const fertilizerItems = response?.data?.data;
@@ -254,10 +265,8 @@ export const useSoilAnalysis = () => {
       setFertilizerData(null);
     } finally {
       fertilizerRequestInFlight.current = false;
-      if (isMounted.current) {
-        setIsFertilizerLoading(false);
-        setIsLoading(false);
-      }
+      finishGlobalLoading?.();
+      if (isMounted.current) setIsFertilizerLoading(false);
     }
   };
 

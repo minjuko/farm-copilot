@@ -280,14 +280,12 @@ test("does not update loading state when a soil lookup resolves after unmount", 
   await waitFor(() => expect(searchButton).toBeEnabled());
   fireEvent.click(searchButton);
   await waitFor(() => expect(getSoilExamData).toHaveBeenCalledWith("pepper", "selected parcel 1-2"));
-  const loadingCallsBeforeUnmount = mockSetIsLoading.mock.calls.length;
-
   unmount();
   await act(async () => {
     resolveSoilLookup({ data: { soil_data: [soilSample] } });
   });
 
-  expect(mockSetIsLoading).toHaveBeenCalledTimes(loadingCallsBeforeUnmount);
+  expect(mockSetIsLoading).toHaveBeenLastCalledWith(false);
 });
 
 test("shows an external soil lookup error without a sample", async () => {
