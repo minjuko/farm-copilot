@@ -102,12 +102,14 @@ npm start
 
 ## 테스트 및 검증
 
-React Jest **191개(32 suites)**, Django **284개 통과·1개 skip**를 확인했습니다. GitHub Actions [run #74](https://github.com/minjuko/farm-copilot/actions/runs/42618994134)에서 Frontend·Backend·Browser E2E가 모두 성공했습니다.
+기준 README 기록은 React Jest **191개(32 suites)**, Django **284개 통과·1개 skip**, Browser E2E **40개 통과·2개 skip**입니다. 2026-12 작업 브랜치 로컬 검증에서는 커밋 대상 코드 기준 React Jest **195개(33 suites)**, Django **284개 통과·1개 skip**, Browser E2E **43개 통과·2개 skip**를 확인했습니다. Browser E2E에는 Playwright fixture 시나리오와 별도 격리 Django 세션 검증이 포함되며 skip을 성공으로 계산하지 않았습니다. 기준 시점 GitHub Actions [run #74](https://github.com/minjuko/farm-copilot/actions/runs/42618994134)의 결과는 해당 실행 당시 기록입니다.
 
 - **프론트엔드:** 토양검정의 오래된 성공·실패 응답 차단, 진단 결과·오류 상태 등 회귀 검증
 - **백엔드:** 예측 입력 검증, 세션 소유권, 진단 이력 및 이미지 접근 제어 검증
-- **브라우저:** Chromium E2E 40개 통과·2개 skip
+- **브라우저:** 작업 브랜치 Chromium E2E 43개 통과·2개 skip
 - **정적 검사:** Ruff lint·format, Django check, ESLint, 프론트엔드 production build 통과
+
+2026-12 작업 내용과 전후 원시 측정은 [프론트엔드 개선 기록](docs/farm-copilot-frontend-improvement-2026-12.md), [반복별 작물 API 측정](docs/farm-copilot-measurements/crop-options-summary.json), [채용 근거 및 면접 설명](docs/farm-copilot-career-evidence.md)을 참고하세요. 현재 production 의존성 audit에서 React Router 경로 취약점이 보고되어 있으며, major 버전 업데이트 검토가 별도 과제로 남아 있습니다.
 
 상세 검증 기록은 [예측·토양검정 감사](docs/PREDICTION_SOIL_AUDIT_2026-11-09.md), [병해충 탐지 감사](docs/DETECTION_FAILURE_AND_ACCESS_AUDIT_2026-11-09.md), [브라우저 E2E](docs/FRONTEND_E2E.md)에 정리했습니다.
 
