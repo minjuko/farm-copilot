@@ -1,0 +1,159 @@
+{
+  "measuredAt": "2026-12-03T01:09:41.782Z",
+  "repository": "https://github.com/minjuko/farm-copilot",
+  "measurement": "CRA production static bundle, direct SPA deep link, Playwright Chromium",
+  "baselineSha": "d6b744d008eab5e0f39bc3f892fa555aa9af635f",
+  "candidateSha": "76796c2646df495c0e523ef64fa31107321ba310",
+  "tooling": {
+    "node": "v22.20.0",
+    "npm": "10.9.3",
+    "chromium": "156.0.8078.4",
+    "playwright": "1.64.1",
+    "measurementScriptGitBlobSha": "0763b588b25f697b1b387dac4d1c3ae5c79230b1",
+    "command": "npm run build (REACT_APP_API_BASE_URL=http://localhost:8000); node frontend/e2e/measure-production-crop-options.mjs <baseline-build> <candidate-build> <output.json> <baseline-sha> <candidate-sha>",
+    "viewport": "1280x800",
+    "repetitions": 5,
+    "context": "new Playwright BrowserContext each repetition; no storage state or cache reuse"
+  },
+  "fixture": {
+    "authenticated": {
+      "is_authenticated": true,
+      "username": "fixture-user",
+      "user_id": 5
+    },
+    "capabilities": {
+      "soil": {
+        "available": true
+      },
+      "prediction": {
+        "available": true
+      },
+      "detection": {
+        "available": true
+      }
+    },
+    "crops": [
+      "감자",
+      "고구마",
+      "양파"
+    ],
+    "regions": [
+      "강원특별자치도 춘천시"
+    ]
+  },
+  "server": "Node static server with index.html SPA fallback; only localhost:8000 API fixtures intercepted; all other origins aborted",
+  "metric": "count of GET /prediction/get_crop_names/ requests; excludes auth, capability, region, and all other endpoints",
+  "calculation": "per-run request count; median of five runs; discrete middle observation; range is min/max",
+  "baseline": {
+    "codeSha": "d6b744d008eab5e0f39bc3f892fa555aa9af635f",
+    "buildPath": "C:\\Users\\minjuko\\AppData\\Local\\Temp\\farm-copilot-prod-compare-20261203\\baseline2\\frontend\\build",
+    "runs": [
+      {
+        "repetition": 1,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 2,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 3,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 4,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 5,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      }
+    ],
+    "summary": {
+      "initialLookupMedian": 1,
+      "firstAdditionDeltaMedian": 1,
+      "secondAdditionAfterRemovalDeltaMedian": 1,
+      "totalMedian": 3,
+      "totalRange": [
+        3,
+        3
+      ]
+    }
+  },
+  "candidate": {
+    "codeSha": "76796c2646df495c0e523ef64fa31107321ba310",
+    "buildPath": "D:\\project\\farm-copilot\\frontend\\build",
+    "runs": [
+      {
+        "repetition": 1,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 2,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 3,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 4,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 5,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      }
+    ],
+    "summary": {
+      "initialLookupMedian": 1,
+      "firstAdditionDeltaMedian": 0,
+      "secondAdditionAfterRemovalDeltaMedian": 0,
+      "totalMedian": 1,
+      "totalRange": [
+        1,
+        1
+      ]
+    }
+  }
+}

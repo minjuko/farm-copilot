@@ -64,3 +64,47 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 ## 기여 범위
 
 팀 당시 8인 KT AIVLE School 5기 Big Project에서 공통 UI, 인증·커뮤니티·마이페이지, 병해충 진단 및 토양검정 흐름에 참여했다. 수익 예측 최초 구현은 다른 팀원의 작업이다. 이번 작물 선택지 요청 개선과 Provider 기반 토양 화면 이탈 회귀 검증은 개인 후속 작업으로 분리한다. 모델 학습, 진단 정확도 및 운영 사용자 효과는 이번 성과에 포함하지 않는다.
+
+## 2차 최종 검증 (2026-12-03)
+
+### Production build 작물 선택지 API 비교
+
+기준 main SHA `d6b744d008eab5e0f39bc3f892fa555aa9af635f`와 후보 애플리케이션 코드 SHA `76796c2646df495c0e523ef64fa31107321ba310`을 각각 CRA production build로 만들었다. 동일 lockfile과 `REACT_APP_API_BASE_URL=http://localhost:8000` 환경을 사용했다. Node 정적 서버는 `/crop-test` 직접 진입에 `index.html`을 반환하는 SPA fallback을 제공했다. 인증·기능 상태·작물 및 지역 API는 Playwright fixture로 처리하고 다른 외부 origin 요청은 차단했다.
+
+각 버전에서 새 BrowserContext로 5회 실행했다. Chromium 156.0.8078.4, Playwright 1.64.1, Node v22.20.0, npm 10.9.3, viewport 1280×800을 사용했다. 측정 대상은 `GET /prediction/get_crop_names/`뿐이며 지역 및 다른 API는 합산하지 않았다.
+
+| 같은 사용자 흐름의 작물 선택지 API | 기준 production | 후보 production |
+| --- | ---: | ---: |
+| 첫 화면 진입 | 1회 | 1회 |
+| 첫 작물 추가 | +1회 | +0회 |
+| 삭제 후 두 번째 작물 추가 | +1회 | +0회 |
+| 1회 흐름 총합 (5회 모두 동일) | 3회 | 1회 |
+
+해당 fixture 흐름에서 총 요청은 3회에서 1회로 줄었다(2회 감소, 66.7%). 이는 요청 횟수 결과이며 응답 시간, 외부 API 가용성 또는 운영 사용자 성과를 뜻하지 않는다. production에서는 StrictMode 개발 effect 재실행이 없어 초기 조회는 양쪽 모두 1회였다. 기존 개발 측정 JSON은 유지했고 production 원본은 [crop-options-production.json](farm-copilot-measurements/crop-options-production.json)에 저장했다. 재현 스크립트는 [measure-production-crop-options.mjs](../frontend/e2e/measure-production-crop-options.mjs)이며 원본에 SHA, 도구 버전, fixture, 명령, 시간 및 10개 반복 결과를 기록했다.
+
+### LoadingProvider와 테스트 계약
+
+토양 조회 지연 실패, 비료 추천 지연 성공·실패, 화면 unmount, 동시 요청 하나가 끝났을 때 남은 카운터, 종료 함수 idempotency를 검증했다. 신규 통합 테스트는 실제 LoadingProvider를 유지하고 hook 화면만 unmount한다. 기존 `LoadingContext.test.js`가 이미 idempotency와 겹치는 요청 카운터를 검증해 중복 테스트를 추가하지 않았다.
+
+프로덕션 LoadingProvider는 항상 `beginLoading`을 제공한다. `useSoilAnalysis`를 사용하는 화면은 앱의 LoadingProvider 아래에 있으므로 `setIsLoading` fallback은 필요한 production 경로가 아니었다. fallback에 의존한 `SoilTemplate.test.jsx` mock은 `beginLoading` 종료 함수 계약에 맞췄다. HTTP 취소를 구현하거나 주장하지 않았다.
+
+### Profiler, 보안 및 CI
+
+Profiler 후속 계측은 추가하지 않았다. 기존 전체 App 개발 빌드 기록은 탐색 자료이며 렌더 성능 향상의 증거로 사용하지 않는다. SessionDetails 차트 병목을 확인한 바 없어 Chart.js 코드도 바꾸지 않았다.
+
+2026-12-03 production-only audit은 `react-router-dom` moderate 1건, 전이 의존 `react-router` high 1건을 보고했다. Advisory는 [GHSA-wrjc-x8rr-h8h6](https://github.com/advisories/GHSA-wrjc-x8rr-h8h6), [GHSA-337j-9hxr-rhxg](https://github.com/advisories/GHSA-337j-9hxr-rhxg), [GHSA-7m2v-44vx-v55w](https://github.com/advisories/GHSA-7m2v-44vx-v55w), [GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87)이며 현재 React Router 6 범위를 포함한다. `npm audit`은 7.18.7을 제안해 이번 범위에서 안전하게 적용할 6.x 수정 경로를 확인하지 못했다. major migration은 별도 보안 유지보수 과제로 남기고 `audit fix --force`는 실행하지 않았다.
+
+PR #1 조회 당시 HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`에 대해 pull_request 이벤트의 CI run #81 (`46931322753`)을 확인했다. Frontend, Backend, Browser E2E and accessibility 세 job은 모두 성공했다. workflow trigger는 `pull_request: branches: [main]`이다. 결합 commit-status API는 HEAD와 PR merge commit `677417454474e931c0e279b0389f2b911cdbca74` 모두 별도 status를 반환하지 않았고, merge commit SHA로 조회한 workflow run도 없었다. 성공은 PR HEAD를 대상으로 조회한 Actions run으로 기록하며 merge commit 전용 실행으로 해석하지 않는다. 조회 시 승인 대기 표시 없이 실행이 완료됐다.
+
+### 최종 로컬 검증
+
+| 검증 | 결과 |
+| --- | --- |
+| Frontend Jest (커밋 대상 테스트) | 33 suites, 199 tests 통과 |
+| Frontend lint / CRA production build | 통과 |
+| Django test / system check | 285 tests 중 284 통과, 1 skip / check 통과 |
+| Ruff check / format | 통과 |
+| Browser E2E | 45개 중 43개 통과, 2개 skip (격리 Django 세션 검증은 Chromium project only) |
+| 사용자 로컬 전용 테스트 | 미추적 `useSoilAnalysis.test.js`는 전체 Jest에서 제외했고 수정·스테이징하지 않음 |
+
+팀 당시 공통 UI, 병해충 진단·토양검정 참여와 수익 예측 개인 후속 개선은 구분한다. 모델 정확도, 운영 사용자 성과, 실제 외부 API 가용성을 주장하지 않는다.

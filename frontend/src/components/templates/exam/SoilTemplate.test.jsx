@@ -9,7 +9,8 @@ import {
 } from "../../../apis/predict";
 import SoilTemplate from "./SoilTemplate";
 
-const mockSetIsLoading = jest.fn();
+const mockFinishLoading = jest.fn();
+const mockBeginLoading = jest.fn(() => mockFinishLoading);
 
 jest.mock("../../../apis/capabilities", () => ({
   fetchCapabilities: jest.fn(),
@@ -22,7 +23,7 @@ jest.mock("../../../apis/predict", () => ({
   searchSoilAddresses: jest.fn(),
 }));
 jest.mock("../../../LoadingContext", () => ({
-  useLoading: () => ({ setIsLoading: mockSetIsLoading }),
+  useLoading: () => ({ beginLoading: mockBeginLoading }),
 }));
 jest.mock("../../atoms/CustomModal", () => ({ isOpen, content, onRequestClose }) => (
   isOpen ? <div role="alert">{content}<button onClick={onRequestClose}>닫기</button></div> : null
@@ -74,6 +75,7 @@ const beginFertilizerRequest = async (request) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockBeginLoading.mockReturnValue(mockFinishLoading);
   fetchCapabilities.mockResolvedValue({ data: { soil: { status: "live", available: true } } });
   getCropNames.mockResolvedValue({ data: { crop_names: ["pepper", "tomato"] } });
   searchSoilAddresses.mockResolvedValue({
@@ -156,7 +158,8 @@ test("does not show a late fertilizer failure after the crop changes", async () 
 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(screen.queryByTestId("soil-results")).not.toBeInTheDocument();
-  expect(mockSetIsLoading).toHaveBeenLastCalledWith(false);
+  expect(mockBeginLoading).toHaveBeenCalled();
+  expect(mockFinishLoading).toHaveBeenCalled();
 
   const searchButton = screen.getByRole("button", { name: /주소 검색/ });
   fireEvent.click(searchButton);
@@ -178,7 +181,8 @@ test("shows an error for a failure on the current fertilizer request", async () 
   });
 
   expect(screen.getByRole("alert")).toBeInTheDocument();
-  expect(mockSetIsLoading).toHaveBeenLastCalledWith(false);
+  expect(mockBeginLoading).toHaveBeenCalled();
+  expect(mockFinishLoading).toHaveBeenCalled();
 });
 
 test("shows a genuine empty soil result and allows another search", async () => {
@@ -262,7 +266,7 @@ test("discards a stale soil lookup failure after the selected crop changes", asy
   expect(screen.getByLabelText("상세 주소 선택")).toBeDisabled();
 });
 
-test("does not update loading state when a soil lookup resolves after unmount", async () => {
+test("finishes provider loading when a soil lookup resolves after unmount", async () => {
   let resolveSoilLookup;
   getSoilExamData.mockImplementationOnce(() => new Promise((resolve) => {
     resolveSoilLookup = resolve;
@@ -285,7 +289,8 @@ test("does not update loading state when a soil lookup resolves after unmount", 
     resolveSoilLookup({ data: { soil_data: [soilSample] } });
   });
 
-  expect(mockSetIsLoading).toHaveBeenLastCalledWith(false);
+  expect(mockBeginLoading).toHaveBeenCalled();
+  expect(mockFinishLoading).toHaveBeenCalled();
 });
 
 test("shows an external soil lookup error without a sample", async () => {

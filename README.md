@@ -127,3 +127,9 @@ npm start
 | [병해충 탐지 감사](docs/DETECTION_FAILURE_AND_ACCESS_AUDIT_2026-11-09.md) | 예외 처리 및 접근 권한 검증 |
 | [Chatbot operations](docs/CHATBOT_OPERATIONS.md) | RAG readiness, 개인정보, 비용·장애 경계 |
 | [Frontend E2E](docs/FRONTEND_E2E.md) | fixture/Django 테스트 구분, axe, 모바일 에뮬레이션 |
+
+## 2026년 프론트엔드 후속 검증
+
+개인 후속 개선으로 작물 선택지 API 중복 호출을 줄이고, 토양 화면 이탈 후 지연 응답이 끝날 때 Provider 로딩 카운터가 복구되는지 검증했습니다. CRA production build 비교에서 같은 5회 fixture 흐름의 작물 선택지 API 총합은 기준 3회, 후보 1회였습니다. 반복 원본은 [측정 JSON](docs/farm-copilot-measurements/crop-options-production.json), 범위와 절차는 [기술 보고서](docs/farm-copilot-frontend-improvement-2026-12.md)에 있습니다.
+
+이는 고정 fixture의 요청 횟수 비교입니다. 실제 외부 API 응답 시간·가용성, 운영 사용자 성과 또는 예측 모델 정확도 개선을 주장하지 않습니다. 팀 당시 병해충·토양검정 및 공통 UI 기여와 개인 후속 개선을 구분합니다.
