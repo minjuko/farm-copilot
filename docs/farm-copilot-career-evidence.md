@@ -4,10 +4,11 @@
 
 1. **클라이언트 상태 변경과 서버 선택지 조회 분리:** Django가 CSV에서 고정 작물 선택지를 제공하는 계약을 확인하고, 작물 추가 때마다 반복되던 목록 API 요청을 제거했다. 같은 fixture의 Playwright 사용자 흐름 5회에서 총 요청 중앙값이 4회에서 2회로 감소했다. React StrictMode 개발 렌더의 첫 2회 요청은 전후에 동일했다.
 2. **요청 수명과 전역 로딩 수명 분리:** 토양·비료 요청 완료 시 요청 단위 로딩 종료 함수를 정확히 한 번 호출하게 했다. 실제 LoadingProvider를 유지한 통합 테스트로 화면 이탈 후에도 로딩 카운터가 복구되는 것을 검증했다.
+3. **Production 재검증:** 동일한 fixture 흐름을 CRA production build에서 5회씩 비교해 작물 선택지 API 총 요청을 기준 3회에서 후보 1회로 줄였다. 이는 개발 StrictMode 흐름의 4회→2회와 별개의 측정이며, 각 결과와 조건은 [production 반복 원본](farm-copilot-measurements/crop-options-production.json)에 기록했다.
 
 ## 이력서 불릿 초안
 
-- React 수익 예측 화면에서 작물 선택지 API가 클라이언트 작물 추가 때마다 재호출되는 원인을 Django 데이터 계약과 대조해 제거하고, Playwright 동일 흐름 5회에서 요청 수를 중앙값 기준 4회에서 2회로 줄임.
+- React 수익 예측 화면에서 작물 선택지 API가 클라이언트 작물 추가 때마다 재호출되는 원인을 Django 데이터 계약과 대조해 제거함. 개발 StrictMode fixture에서는 총 요청을 4회에서 2회로, 별도 production fixture에서는 5회 반복 모두 3회에서 1회로 줄임.
 - 토양 검정 비동기 요청 중 화면 이탈 시 전역 로딩 카운터가 남을 수 있는 경로를 발견해 요청별 종료 함수를 적용하고, 실제 LoadingProvider를 유지하는 회귀 테스트를 추가함.
 
 ## 30초 설명
@@ -60,6 +61,7 @@ AI는 저장소 코드 탐색, 테스트 구성 초안, 반복별 측정 JSON �
 - 실제 LoadingProvider를 유지한 통합 테스트에서 토양·비료 성공/실패 응답, unmount 후 카운터 복구, 동시 요청 유지 계약을 검증했다. `useSoilAnalysis.js`는 Provider가 보장하는 `beginLoading` 종료 계약만 사용한다.
 - 최종 로컬 결과: 커밋 대상 Frontend Jest 33 suites/199 tests 통과, lint와 CRA production build 통과, Django 285개 중 284개 통과/1 skip, system check와 Ruff 통과.
 - PR #1의 검증 HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d` CI #82와 이를 기록한 문서 전용 HEAD `4837548cb6b3a1d5c87c22db712c11ed3531ea8b` CI #83에서 Frontend, Backend, Browser E2E and accessibility 세 job이 모두 성공했다. 두 결과는 pull_request 이벤트의 HEAD 기준이며 merge commit 전용 결과와 구분했다.
+- 이후 기존 PR HEAD `94e595d084a3882f6931821b60b23721cb146795`의 CI #84 (`47017903059`)도 세 job 모두 성공했다. 측정 JSON의 build 경로는 실제 로컬 경로가 아닌 `baseline/frontend/build`, `candidate/frontend/build` 익명 라벨로 표시하며, 이전 측정값은 다시 생성하지 않았다.
 - 기존 Profiler 기록은 개발 빌드 1회 탐색 자료로 유지한다. 차트 병목이나 렌더링 성능 향상을 입증하는 근거로 사용하지 않는다.
 
 팀 프로젝트 당시 공통 UI 및 병해충·토양검정 기여와 2026년 수익 예측 개인 후속 개선을 구분한다. 요청 횟수 실험을 응답 시간, 운영 API 가용성, 사용자 성과 또는 모델 정확도로 확대 해석하지 않는다.

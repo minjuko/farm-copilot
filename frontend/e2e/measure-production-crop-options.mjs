@@ -45,7 +45,7 @@ async function startStaticServer(buildPath) {
   return { server, origin: `http://127.0.0.1:${server.address().port}` };
 }
 
-async function measureOne(buildPath, codeSha, browser) {
+async function measureOne(buildPath, buildPathLabel, codeSha, browser) {
   const { server, origin } = await startStaticServer(buildPath);
   const runs = [];
   try {
@@ -112,7 +112,7 @@ async function measureOne(buildPath, codeSha, browser) {
   const sorted = [...totals].sort((a, b) => a - b);
   return {
     codeSha,
-    buildPath: path.resolve(buildPath),
+    buildPathLabel,
     runs,
     summary: {
       initialLookupMedian: median(runs.map((run) => run.initialLookupRequests)),
@@ -131,8 +131,8 @@ function median(values) {
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const baseline = await measureOne(baselineBuild, baselineSha, browser);
-  const candidate = await measureOne(candidateBuild, candidateSha, browser);
+  const baseline = await measureOne(baselineBuild, 'baseline/frontend/build', baselineSha, browser);
+  const candidate = await measureOne(candidateBuild, 'candidate/frontend/build', candidateSha, browser);
   const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const npmVersion = spawnSync(npmCommand, ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' }).stdout.trim();
   const report = {

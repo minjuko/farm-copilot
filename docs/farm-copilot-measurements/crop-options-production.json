@@ -46,7 +46,7 @@
   "calculation": "per-run request count; median of five runs; discrete middle observation; range is min/max",
   "baseline": {
     "codeSha": "d6b744d008eab5e0f39bc3f892fa555aa9af635f",
-    "buildPath": "C:\\Users\\minjuko\\AppData\\Local\\Temp\\farm-copilot-prod-compare-20261203\\baseline2\\frontend\\build",
+    "buildPathLabel": "baseline/frontend/build",
     "runs": [
       {
         "repetition": 1,
@@ -102,7 +102,7 @@
   },
   "candidate": {
     "codeSha": "76796c2646df495c0e523ef64fa31107321ba310",
-    "buildPath": "D:\\project\\farm-copilot\\frontend\\build",
+    "buildPathLabel": "candidate/frontend/build",
     "runs": [
       {
         "repetition": 1,

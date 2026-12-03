@@ -53,9 +53,16 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 | Ruff lint / format check | 통과 (`ruff check`, `ruff format --check`) |
 | npm audit 전체 | 취약점 발견, 아래 보안 참고 |
 | npm audit production 의존성 | 취약점 발견, 아래 보안 참고 |
-| GitHub Actions (PR #1 HEAD) | GitHub Actions API 조회 시 workflow run과 commit status가 아직 반환되지 않아 원격 CI 결과 미확인 |
+| GitHub Actions (PR #1 HEAD) | 이전 run #82 및 문서 전용 run #83에서 Frontend, Backend, Browser E2E and accessibility 세 job 성공 |
 
 일반 Playwright 테스트는 Django 외부 API를 fixture로 대체한다. 기존 격리 Django 세션·CSRF·소유권 E2E와 fixture 시나리오를 구분한다. 실제 농업 외부 API, YOLO 추론 및 운영 DB는 사용하지 않았다.
+
+## 공개 자료 검토 메모
+
+- 과거 공개 Git 이력에서 AWS Access Key ID 형식 문자열이 발견됐다. 사용자는 관련 AWS 자격증명을 폐기했다고 확인했다. 발견 문자열과 폐기된 자격증명의 동일성은 검증하지 않았고, 스캔한 이력에서 짝을 이루는 Secret Access Key 값은 찾지 못했다. 현재 유효한 자격증명 노출과 구분하며, 추가 IAM 조치나 Git 이력 재작성을 수행하지 않는다.
+- `frontend/src/components/templates/user/PrivacyPolicyPage.jsx`의 연락처 표기는 두 위치(158–159행, 217–218행)에 있다. 코드에서 공개 연락처로 표시되지만 개인 연락처인지, 공개 동의 및 출처가 확인되는지 저장소 자료로 판단할 수 없어 수정하지 않았다. 공개 적합성과 근거 확인이 필요하다.
+- `backend/chatbot/chatbot_source.csv`는 2026-08 이후 Git 이력에 있으며 질문·답변·출처·출처 유형·URL·수집일 등의 열을 가진다. 런타임 설정과 운영 문서는 CSV 형식 사용을 설명하지만 개별 데이터의 배포 권한이나 원출처 검증은 확인되지 않았다. 데이터 행을 보고서에 복제하지 않았고 권리 확인 전까지 배포 판단을 보류한다.
+- 추가 측정 JSON에서는 로컬 절대 경로를 찾지 못했다. 기존 `.env` 및 개인 로컬 파일은 읽거나 내용을 공개하지 않았고 이번 변경에 포함하지 않았다.
 
 ### 의존성 감사 참고
 
@@ -82,6 +89,8 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 
 해당 fixture 흐름에서 총 요청은 3회에서 1회로 줄었다(2회 감소, 66.7%). 이는 요청 횟수 결과이며 응답 시간, 외부 API 가용성 또는 운영 사용자 성과를 뜻하지 않는다. production에서는 StrictMode 개발 effect 재실행이 없어 초기 조회는 양쪽 모두 1회였다. 기존 개발 측정 JSON은 유지했고 production 원본은 [crop-options-production.json](farm-copilot-measurements/crop-options-production.json)에 저장했다. 재현 스크립트는 [measure-production-crop-options.mjs](../frontend/e2e/measure-production-crop-options.mjs)이며 원본에 SHA, 도구 버전, fixture, 명령, 시간 및 10개 반복 결과를 기록했다.
 
+원본의 `buildPathLabel` 값은 `baseline/frontend/build`, `candidate/frontend/build`라는 익명 비교 라벨이며 실제 파일 경로가 아니다. 원래 production 측정 시각·SHA·도구 버전·fixture·반복별 횟수와 요약은 보존했다. 재현 스크립트는 로컬에서 실제 전달된 build 경로로 서버를 실행하지만 결과 JSON에는 위 라벨만 기록한다. 수정은 기존 측정 결과를 다시 실행하거나 재구성한 것이 아니다.
+
 ### LoadingProvider와 테스트 계약
 
 토양 조회 지연 실패, 비료 추천 지연 성공·실패, 화면 unmount, 동시 요청 하나가 끝났을 때 남은 카운터, 종료 함수 idempotency를 검증했다. 신규 통합 테스트는 실제 LoadingProvider를 유지하고 hook 화면만 unmount한다. 기존 `LoadingContext.test.js`가 이미 idempotency와 겹치는 요청 카운터를 검증해 중복 테스트를 추가하지 않았다.
@@ -94,7 +103,7 @@ Profiler 후속 계측은 추가하지 않았다. 기존 전체 App 개발 빌�
 
 2026-12-03 production-only audit은 `react-router-dom` moderate 1건, 전이 의존 `react-router` high 1건을 보고했다. Advisory는 [GHSA-wrjc-x8rr-h8h6](https://github.com/advisories/GHSA-wrjc-x8rr-h8h6), [GHSA-337j-9hxr-rhxg](https://github.com/advisories/GHSA-337j-9hxr-rhxg), [GHSA-7m2v-44vx-v55w](https://github.com/advisories/GHSA-7m2v-44vx-v55w), [GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87)이며 현재 React Router 6 범위를 포함한다. `npm audit`은 7.18.7을 제안해 이번 범위에서 안전하게 적용할 6.x 수정 경로를 확인하지 못했다. major migration은 별도 보안 유지보수 과제로 남기고 `audit fix --force`는 실행하지 않았다.
 
-기존 PR HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`의 CI run #81 (`46931322753`)은 pull_request 이벤트로 확인했고 세 job 모두 성공했다. 애플리케이션 검증 및 문서 반영 HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d`의 run #82 (`47012284375`)도 Frontend, Backend, Browser E2E and accessibility 세 job 모두 성공했다. 이후 CI 결과를 기록한 문서 전용 HEAD `4837548cb6b3a1d5c87c22db712c11ed3531ea8b`의 run #83 (`47016407215`) 역시 pull_request workflow run 조회에 나타났고 세 job 모두 성공했다. workflow trigger는 `pull_request: branches: [main]`이다. run #83 시점 PR 상세의 merge commit SHA는 `dc1f693662f08976a666aab197515a9760ebc0bf`였고, 이 SHA의 별도 commit-status 및 workflow run 조회는 비어 있었다. 따라서 CI 결과는 PR HEAD로 조회된 Actions run으로 기록하며 merge commit 전용 실행이라고 해석하지 않는다. 새 run은 승인 대기 없이 완료됐다.
+기존 PR HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`의 CI run #81 (`46931322753`)은 pull_request 이벤트로 확인했고 세 job 모두 성공했다. 애플리케이션 검증 및 문서 반영 HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d`의 run #82 (`47012284375`)와 문서 전용 HEAD `4837548cb6b3a1d5c87c22db712c11ed3531ea8b`의 run #83 (`47016407215`)도 각 세 job이 모두 성공했다. 최종 기존 HEAD `94e595d084a3882f6931821b60b23721cb146795`의 PR CI run #84 (`47017903059`)도 Frontend, Backend, Browser E2E and accessibility 세 job 모두 성공했다. #81–#83은 이전 검증 이력으로 유지하며 #84를 수정 전 최종 기준으로 기록한다. CI 결과는 PR HEAD의 pull_request 실행이며 merge commit 전용 실행으로 해석하지 않는다.
 
 ### 최종 로컬 검증
 
@@ -104,7 +113,7 @@ Profiler 후속 계측은 추가하지 않았다. 기존 전체 App 개발 빌�
 | Frontend lint / CRA production build | 통과 |
 | Django test / system check | 285 tests 중 284 통과, 1 skip / check 통과 |
 | Ruff check / format | 통과 |
-| Browser E2E | 로컬 45개 중 43개 통과, 2개 skip (격리 Django 세션 검증은 Chromium project only); PR CI #82 성공 |
+| Browser E2E | 로컬 45개 중 43개 통과, 2개 skip (격리 Django 세션 검증은 Chromium project only); PR CI #84 성공 |
 | 사용자 로컬 전용 테스트 | 미추적 `useSoilAnalysis.test.js`는 전체 Jest에서 제외했고 수정·스테이징하지 않음 |
 
 팀 당시 공통 UI, 병해충 진단·토양검정 참여와 수익 예측 개인 후속 개선은 구분한다. 모델 정확도, 운영 사용자 성과, 실제 외부 API 가용성을 주장하지 않는다.
