@@ -110,7 +110,6 @@ const CropPredictionPage = () => {
       setCurrentCrop({ name: "", ratio: "" });
       setAddError("");
       setCropSelectResetKey(previousKey => previousKey + 1);
-      await fetchCropNames();
     } else {
       setAddError("재배 면적, 지역, 작물 및 비율을 모두 입력해주세요.");
     }

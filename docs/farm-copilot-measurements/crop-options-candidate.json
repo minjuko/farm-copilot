@@ -1,0 +1,77 @@
+﻿[
+    {
+        "timestamp":  "2026-12-02T16:13:46.584Z",
+        "gitSha":  "working-tree",
+        "observedBehavior":  "candidate",
+        "node":  "v22.20.0",
+        "browserProject":  "chromium",
+        "viewport":  {
+                         "width":  1280,
+                         "height":  800
+                     },
+        "fixture":  "prediction crop_names: 감자, 고구마, 양파",
+        "browserContext":  "new Playwright test context; no storage state",
+        "requestsAfterInitialPageLoad":  2,
+        "requestsAfterTwoAdditionsAndOneRemoval":  2
+    },
+    {
+        "timestamp":  "2026-12-02T16:13:50.247Z",
+        "gitSha":  "working-tree",
+        "observedBehavior":  "candidate",
+        "node":  "v22.20.0",
+        "browserProject":  "chromium",
+        "viewport":  {
+                         "width":  1280,
+                         "height":  800
+                     },
+        "fixture":  "prediction crop_names: 감자, 고구마, 양파",
+        "browserContext":  "new Playwright test context; no storage state",
+        "requestsAfterInitialPageLoad":  2,
+        "requestsAfterTwoAdditionsAndOneRemoval":  2
+    },
+    {
+        "timestamp":  "2026-12-02T16:13:55.004Z",
+        "gitSha":  "working-tree",
+        "observedBehavior":  "candidate",
+        "node":  "v22.20.0",
+        "browserProject":  "chromium",
+        "viewport":  {
+                         "width":  1280,
+                         "height":  800
+                     },
+        "fixture":  "prediction crop_names: 감자, 고구마, 양파",
+        "browserContext":  "new Playwright test context; no storage state",
+        "requestsAfterInitialPageLoad":  2,
+        "requestsAfterTwoAdditionsAndOneRemoval":  2
+    },
+    {
+        "timestamp":  "2026-12-02T16:13:59.585Z",
+        "gitSha":  "working-tree",
+        "observedBehavior":  "candidate",
+        "node":  "v22.20.0",
+        "browserProject":  "chromium",
+        "viewport":  {
+                         "width":  1280,
+                         "height":  800
+                     },
+        "fixture":  "prediction crop_names: 감자, 고구마, 양파",
+        "browserContext":  "new Playwright test context; no storage state",
+        "requestsAfterInitialPageLoad":  2,
+        "requestsAfterTwoAdditionsAndOneRemoval":  2
+    },
+    {
+        "timestamp":  "2026-12-02T16:14:04.460Z",
+        "gitSha":  "working-tree",
+        "observedBehavior":  "candidate",
+        "node":  "v22.20.0",
+        "browserProject":  "chromium",
+        "viewport":  {
+                         "width":  1280,
+                         "height":  800
+                     },
+        "fixture":  "prediction crop_names: 감자, 고구마, 양파",
+        "browserContext":  "new Playwright test context; no storage state",
+        "requestsAfterInitialPageLoad":  2,
+        "requestsAfterTwoAdditionsAndOneRemoval":  2
+    }
+]

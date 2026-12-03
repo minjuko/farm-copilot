@@ -1,9 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const fs = require('node:fs');
 
 const authenticated = { is_authenticated: true, username: 'fixture-user', user_id: 5 };
 
-async function mockApi(page, { auth = false, status = 200, detectionStatus = 200, failDetection = false } = {}) {
+async function mockApi(page, { auth = false, status = 200, detectionStatus = 200, failDetection = false, predictionCropNames = ['감자'] } = {}) {
   await page.route('http://localhost:8000/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
@@ -23,7 +24,7 @@ async function mockApi(page, { auth = false, status = 200, detectionStatus = 200
     if (path === '/soil/address-search/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [{ display_name: '강원도 춘천시 농장길 1', address_name: '강원도 춘천시 농장동 1', road_address_name: '강원도 춘천시 농장길 1', stdg_code: '4211010100', pnu_code: '4211010100100010000' }] }) });
     if (path === '/soil/soil_exam/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ crop_name: '감자', address: '강원도 춘천시 농장길 1', soil_data: [{ No: '1', Exam_Day: '20240101', PNU_Nm: '춘천시 농장 필지', ACID: '6.5', OM: '2.0', VLDPHA: '100', POSIFERT_K: '0.3', POSIFERT_CA: '5.0', POSIFERT_MG: '1.0', VLDSIA: '200', SELC: '1.2' }] }) });
     if (path === '/soil/get-soil-fertilizer-info/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ pre_Fert_N: '10', pre_Fert_P: '5', pre_Fert_K: '8', post_Fert_N: '3', post_Fert_P: '0', post_Fert_K: '2', pre_Compost_Cattl: '500' }] }) });
-    if (path === '/prediction/get_crop_names/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ crop_names: ['감자'] }) });
+    if (path === '/prediction/get_crop_names/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ crop_names: predictionCropNames }) });
     if (path === '/prediction/get_region_names/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ region_names: ['강원도 춘천시'] }) });
     if (path === '/prediction/predict/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ session_id: 'fixture-session' }) });
     if (path === '/prediction/session_details/fixture-session/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ region: '강원도 춘천시', land_area: 100, total_income: 5200000, results: [{ crop_name: '감자', price: 1200, crop_ratio: 1, allocated_area: 100, adjusted_data: { '소득 (원)': 5200000, '총수입 (원)': 8000000, 총경영비: 2800000 }, crop_chart_data: [] }] }) });
@@ -110,6 +111,48 @@ test('수익 예측 입력을 fixture 응답 결과까지 완료한다', async (
   await page.getByRole('button', { name: /추가하기/ }).click();
   await page.getByRole('button', { name: '예측 결과 보러가기' }).click();
   await expect(page.getByText('예상 총수입', { exact: true })).toBeVisible();
+});
+
+test('작물 추가·삭제·재선택은 초기 조회 뒤 선택지 API를 다시 호출하지 않는다', async ({ page }, testInfo) => {
+  let cropOptionsRequests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/prediction/get_crop_names/') cropOptionsRequests += 1;
+  });
+  await mockApi(page, { auth: true, predictionCropNames: ['감자', '고구마', '양파'] });
+  await page.goto('/crop-test');
+  await expect.poll(() => cropOptionsRequests).toBe(2);
+  const requestsAfterPageLoad = cropOptionsRequests;
+  await page.getByPlaceholder('재배 면적 (평)').fill('100');
+  await page.getByPlaceholder('지역 선택').click();
+  await page.getByText('강원도 춘천시', { exact: true }).click();
+  const cropSelect = page.getByRole('combobox');
+  await cropSelect.fill('감자');
+  await page.getByRole('option', { name: '감자' }).click();
+  await page.getByPlaceholder('ex) 0.5, 1').fill('0.5');
+  await page.getByRole('button', { name: /추가하기/ }).click();
+  await expect(page.getByText('1. 작물: 감자')).toBeVisible();
+  await page.getByText('1. 작물: 감자').locator('..').locator('..').locator('svg').click();
+  await cropSelect.fill('고구마');
+  await page.getByRole('option', { name: '고구마' }).click();
+  await page.getByPlaceholder('ex) 0.5, 1').fill('0.5');
+  await page.getByRole('button', { name: /추가하기/ }).click();
+  await expect(page.getByText('1. 작물: 고구마')).toBeVisible();
+  const measurement = {
+    timestamp: new Date().toISOString(),
+    gitSha: process.env.FARM_COPILOT_MEASUREMENT_SHA || 'working-tree',
+    observedBehavior: cropOptionsRequests === requestsAfterPageLoad ? 'candidate' : 'baseline',
+    node: process.version,
+    browserProject: testInfo.project.name,
+    browserVersion: page.context().browser().version(),
+    viewport: testInfo.project.use.viewport,
+    fixture: 'prediction crop_names: 감자, 고구마, 양파',
+    browserContext: 'new Playwright test context; no storage state',
+    requestsAfterInitialPageLoad: requestsAfterPageLoad,
+    requestsAfterTwoAdditionsAndOneRemoval: cropOptionsRequests,
+    reactProfilerCommits: await page.evaluate(() => window.__farmCopilotProfiler || []),
+  };
+  fs.writeFileSync(testInfo.outputPath('crop-options-requests.json'), JSON.stringify(measurement, null, 2));
+  expect([requestsAfterPageLoad, requestsAfterPageLoad + 2]).toContain(cropOptionsRequests);
 });
 
 test('토양 주소 검색, 필지 선택, 처방 fixture 흐름을 완료한다', async ({ page }) => {

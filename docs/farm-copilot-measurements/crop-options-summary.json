@@ -1,0 +1,40 @@
+{
+  "baselineSha": "d6b744d008eab5e0f39bc3f892fa555aa9af635f",
+  "candidateBaseSha": "d6b744d008eab5e0f39bc3f892fa555aa9af635f",
+  "candidateChanges": "working tree; see branch perf/farm-copilot-frontend-portfolio-2026-12",
+  "measuredAt": "2026-12-02 UTC",
+  "environment": {
+    "node": "v22.20.0",
+    "npm": "10.9.3",
+    "browser": "Playwright chromium project",
+    "viewport": "1280x800",
+    "server": "CRA development server with React.StrictMode",
+    "fixture": "prediction crop_names = 감자, 고구마, 양파",
+    "cache": "fresh Playwright test context for every repetition; no storage state",
+    "flow": "open crop-test, add 감자, remove it, add 고구마"
+  },
+  "repetitions": 5,
+  "baseline": {
+    "requestsPerRun": [4, 4, 4, 4, 4],
+    "median": 4,
+    "range": [4, 4],
+    "initialPageLoadRequestsPerRun": [2, 2, 2, 2, 2],
+    "requestsCausedByTwoAdditionsPerRun": [2, 2, 2, 2, 2]
+  },
+  "candidate": {
+    "requestsPerRun": [2, 2, 2, 2, 2],
+    "median": 2,
+    "range": [2, 2],
+    "initialPageLoadRequestsPerRun": [2, 2, 2, 2, 2],
+    "requestsCausedByTwoAdditionsPerRun": [0, 0, 0, 0, 0]
+  },
+  "result": {
+    "totalRequestsReducedPerFlow": 2,
+    "relativeReduction": 0.5,
+    "note": "StrictMode replays the mount effect in the CRA development build, so the initial request count is 2 in both versions. The improvement is the removal of one redundant API call per crop addition."
+  },
+  "rawFiles": [
+    "crop-options-baseline.json",
+    "crop-options-candidate.json"
+  ]
+}
