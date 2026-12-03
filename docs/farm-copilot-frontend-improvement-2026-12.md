@@ -94,7 +94,7 @@ Profiler 후속 계측은 추가하지 않았다. 기존 전체 App 개발 빌�
 
 2026-12-03 production-only audit은 `react-router-dom` moderate 1건, 전이 의존 `react-router` high 1건을 보고했다. Advisory는 [GHSA-wrjc-x8rr-h8h6](https://github.com/advisories/GHSA-wrjc-x8rr-h8h6), [GHSA-337j-9hxr-rhxg](https://github.com/advisories/GHSA-337j-9hxr-rhxg), [GHSA-7m2v-44vx-v55w](https://github.com/advisories/GHSA-7m2v-44vx-v55w), [GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87)이며 현재 React Router 6 범위를 포함한다. `npm audit`은 7.18.7을 제안해 이번 범위에서 안전하게 적용할 6.x 수정 경로를 확인하지 못했다. major migration은 별도 보안 유지보수 과제로 남기고 `audit fix --force`는 실행하지 않았다.
 
-PR #1 조회 당시 HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`에 대해 pull_request 이벤트의 CI run #81 (`46931322753`)을 확인했다. Frontend, Backend, Browser E2E and accessibility 세 job은 모두 성공했다. workflow trigger는 `pull_request: branches: [main]`이다. 결합 commit-status API는 HEAD와 PR merge commit `677417454474e931c0e279b0389f2b911cdbca74` 모두 별도 status를 반환하지 않았고, merge commit SHA로 조회한 workflow run도 없었다. 성공은 PR HEAD를 대상으로 조회한 Actions run으로 기록하며 merge commit 전용 실행으로 해석하지 않는다. 조회 시 승인 대기 표시 없이 실행이 완료됐다.
+기존 PR HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`의 CI run #81 (`46931322753`)은 pull_request 이벤트로 확인했고 세 job 모두 성공했다. 최종 PR HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d`의 run #82 (`47012284375`)도 pull_request workflow run 조회에 나타났고 Frontend, Backend, Browser E2E and accessibility 세 job 모두 성공했다. workflow trigger는 `pull_request: branches: [main]`이다. 최종 PR 상세의 merge commit SHA는 `2b6d852b9d503ba1a44e7d1867776ff9c7e61419`였고, 이 SHA의 별도 commit-status 및 workflow run 조회는 비어 있었다. 따라서 CI 결과는 PR HEAD로 조회된 Actions run으로 기록하며 merge commit 전용 실행이라고 해석하지 않는다. 최종 run은 승인 대기 없이 완료됐다.
 
 ### 최종 로컬 검증
 
@@ -104,7 +104,7 @@ PR #1 조회 당시 HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`에 대해 pu
 | Frontend lint / CRA production build | 통과 |
 | Django test / system check | 285 tests 중 284 통과, 1 skip / check 통과 |
 | Ruff check / format | 통과 |
-| Browser E2E | 45개 중 43개 통과, 2개 skip (격리 Django 세션 검증은 Chromium project only) |
+| Browser E2E | 로컬 45개 중 43개 통과, 2개 skip (격리 Django 세션 검증은 Chromium project only); PR CI #82 성공 |
 | 사용자 로컬 전용 테스트 | 미추적 `useSoilAnalysis.test.js`는 전체 Jest에서 제외했고 수정·스테이징하지 않음 |
 
 팀 당시 공통 UI, 병해충 진단·토양검정 참여와 수익 예측 개인 후속 개선은 구분한다. 모델 정확도, 운영 사용자 성과, 실제 외부 API 가용성을 주장하지 않는다.

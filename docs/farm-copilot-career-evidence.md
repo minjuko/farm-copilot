@@ -59,7 +59,7 @@ AI는 저장소 코드 탐색, 테스트 구성 초안, 반복별 측정 JSON �
 - Chromium 156.0.8078.4에서 새 BrowserContext로 각각 5회 측정했다. 작물 선택지 API만 분리해 첫 화면/작물 추가/삭제 후 추가 흐름에서 기준은 1+1+1=3회, 후보는 1+0+0=1회였다. 고정 fixture의 호출 수가 2회 줄었다. 원시 결과는 `docs/farm-copilot-measurements/crop-options-production.json`에 있다.
 - 실제 LoadingProvider를 유지한 통합 테스트에서 토양·비료 성공/실패 응답, unmount 후 카운터 복구, 동시 요청 유지 계약을 검증했다. `useSoilAnalysis.js`는 Provider가 보장하는 `beginLoading` 종료 계약만 사용한다.
 - 최종 로컬 결과: 커밋 대상 Frontend Jest 33 suites/199 tests 통과, lint와 CRA production build 통과, Django 285개 중 284개 통과/1 skip, system check와 Ruff 통과.
-- PR #1 조회 당시 HEAD `8ec247d0f4c9fe9b798d62ef7adaa15598f8f779`에서 GitHub Actions CI #81의 Frontend, Backend, Browser E2E and accessibility jobs가 성공했다. 이번 변경 push 후 새 HEAD CI는 별도 확인한다.
+- PR #1 최종 HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d`의 GitHub Actions CI #82에서 Frontend, Backend, Browser E2E and accessibility 세 job이 성공했다. PR의 synthetic merge SHA는 `2b6d852b9d503ba1a44e7d1867776ff9c7e61419`이며 별도 status/run 결과와 구분했다.
 - 기존 Profiler 기록은 개발 빌드 1회 탐색 자료로 유지한다. 차트 병목이나 렌더링 성능 향상을 입증하는 근거로 사용하지 않는다.
 
 팀 프로젝트 당시 공통 UI 및 병해충·토양검정 기여와 2026년 수익 예측 개인 후속 개선을 구분한다. 요청 횟수 실험을 응답 시간, 운영 API 가용성, 사용자 성과 또는 모델 정확도로 확대 해석하지 않는다.
