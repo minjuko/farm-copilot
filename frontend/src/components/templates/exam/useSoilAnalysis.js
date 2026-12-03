@@ -18,7 +18,7 @@ const resetResultState = (setters) => {
 };
 
 export const useSoilAnalysis = () => {
-  const { beginLoading, setIsLoading } = useLoading();
+  const { beginLoading } = useLoading();
   const [cropName, setCropName] = useState("");
   const [cropNames, setCropNames] = useState([]);
   const [address, setAddress] = useState("");
@@ -64,14 +64,7 @@ export const useSoilAnalysis = () => {
   };
 
   const startGlobalLoading = () => {
-    if (beginLoading) return beginLoading();
-    setIsLoading(true);
-    let isFinished = false;
-    return () => {
-      if (isFinished) return;
-      isFinished = true;
-      setIsLoading(false);
-    };
+    return beginLoading();
   };
 
   useEffect(() => () => {
