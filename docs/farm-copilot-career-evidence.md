@@ -5,15 +5,16 @@
 1. **클라이언트 상태 변경과 서버 선택지 조회 분리:** Django가 CSV에서 고정 작물 선택지를 제공하는 계약을 확인하고, 작물 추가 때마다 반복되던 목록 API 요청을 제거했다. 같은 fixture의 Playwright 사용자 흐름 5회에서 총 요청 중앙값이 4회에서 2회로 감소했다. React StrictMode 개발 렌더의 첫 2회 요청은 전후에 동일했다.
 2. **요청 수명과 전역 로딩 수명 분리:** 토양·비료 요청 완료 시 요청 단위 로딩 종료 함수를 정확히 한 번 호출하게 했다. 실제 LoadingProvider를 유지한 통합 테스트로 화면 이탈 후에도 로딩 카운터가 복구되는 것을 검증했다.
 3. **Production 재검증:** 동일한 fixture 흐름을 CRA production build에서 5회씩 비교해 작물 선택지 API 총 요청을 기준 3회에서 후보 1회로 줄였다. 이는 개발 StrictMode 흐름의 4회→2회와 별개의 측정이며, 각 결과와 조건은 [production 반복 원본](farm-copilot-measurements/crop-options-production.json)에 기록했다.
+4. **초기 팀 코드 비교 (Baseline A):** 2024-07-25 `original-2024-frontend` tag에서 공통 작물 선택 흐름을 복원해 2026 개선 코드와 각각 production fixture 5회 비교했다. 첫 화면 이후 두 차례 작물 추가·삭제 흐름의 선택지 API 요청 중앙값은 3회에서 1회로 감소했고 매 반복에서 같은 결과였다. 원본과 조건은 [2024→2026 반복 결과](farm-copilot-measurements/crop-options-2024-vs-2026.json)에 기록했다. 경로와 인증 구현 및 dependency lockfile은 달라 공통 interaction의 요청 횟수 비교로 한정한다.
 
 ## 이력서 불릿 초안
 
-- React 수익 예측 화면에서 작물 선택지 API가 클라이언트 작물 추가 때마다 재호출되는 원인을 Django 데이터 계약과 대조해 제거함. 개발 StrictMode fixture에서는 총 요청을 4회에서 2회로, 별도 production fixture에서는 5회 반복 모두 3회에서 1회로 줄임.
+- React 수익 예측 화면에서 Django가 제공하는 고정 작물 선택지 API가 작물 추가 때마다 재호출되던 흐름을 제거함. 2024 팀 종료 코드와 2026 개선 코드의 공통 production fixture 흐름을 5회 비교해 요청을 매회 3회에서 1회로 줄였고, 별도 2026 기준 main 비교에서도 같은 결과를 확인함.
 - 토양 검정 비동기 요청 중 화면 이탈 시 전역 로딩 카운터가 남을 수 있는 경로를 발견해 요청별 종료 함수를 적용하고, 실제 LoadingProvider를 유지하는 회귀 테스트를 추가함.
 
 ## 30초 설명
 
-“팀 프로젝트 종료 후 프론트엔드 흐름을 다시 점검하면서 두 가지를 개선했습니다. 수익 예측에서 작물을 추가할 때마다 서버 작물 목록을 다시 받았는데, Django가 CSV 기반 고정 목록을 제공한다는 점을 확인해 불필요한 호출을 제거했습니다. 같은 브라우저 흐름을 5회씩 비교해 요청이 4회에서 2회로 줄었습니다. 토양 검정에서는 요청 중 화면을 벗어나면 컴포넌트는 사라져도 전역 로딩 카운터가 남을 수 있어, 요청별 종료 함수를 사용하고 실제 Provider 테스트로 복구를 확인했습니다.”
+“팀 프로젝트 종료 코드를 기준으로 같은 작물 선택 흐름을 복원하고, 2026년 개선 코드와 production fixture에서 각각 다섯 번 실행했습니다. 작물 선택지 API 요청은 매번 3회에서 1회로 줄었습니다. 작물 추가가 Django CSV의 선택지를 변경하지 않는다는 계약을 확인해 추가 뒤 재조회만 제거했습니다. 별도로 토양 검정 요청 중 화면이 닫히면 전역 로딩 카운터가 남을 수 있는 경로를 찾아 요청별 종료 함수를 적용하고 실제 Provider로 복구를 확인했습니다. 응답 시간이나 운영 사용자 효과는 측정하지 않았습니다.”
 
 ## 60초 설명
 
@@ -25,9 +26,11 @@
 
 현재 `GET /prediction/get_crop_names/`은 `prediction/crop_market_codes.csv`의 `품목명` 열을 반환한다. 작물 추가/삭제는 이 파일이나 Django 저장 데이터를 변경하지 않으며, 예측 제출 API가 지원 작물과 중복을 다시 검증한다. 만약 이후 관리자 기능이 목록을 갱신한다면 화면 진입 시 재조회 또는 명시적 새로고침 정책이 필요하다.
 
-### 측정 4회에서 2회는 무슨 의미인가?
+### 초기 팀 코드 요청 수 비교는 어떻게 했나?
 
-React StrictMode가 켜진 개발 빌드라 최초 mount effect가 두 번 실행된다. 초기 요청은 전후 모두 2회였고, 이전 코드는 두 차례 작물 추가 때마다 1회씩 더 호출해 총 4회였다. 후보 코드는 추가 시 재호출하지 않아 총 2회였다. 다른 화면의 응답 시간, production 네트워크 성능 또는 사용자 체감이 50% 개선됐다고 의미하지 않는다.
+2024-07-25 팀 종료 tag와 2026 candidate에서 같은 endpoint 및 사용자 동작을 fixture로 제공했다. 2024 코드는 첫 조회 뒤 두 차례 추가 때 각각 재호출했고, candidate는 화면 진입 시 한 번 조회한 선택지를 클라이언트에서 재사용했다. 각각 새 browser context로 5회 실행했고 총 요청은 매회 3회 대 1회였다. 경로 및 인증 구현과 dependency lockfile이 다르므로 동일 앱 바이너리의 비교는 아니다. 다른 화면의 응답 시간이나 실제 사용자 체감 개선으로 확대 해석하지 않는다.
+
+별도 2026 main→candidate production 반복도 3회에서 1회였고 개발 StrictMode에서는 초기 두 번이 양쪽에 있어 4회에서 2회로 측정됐다. StrictMode 개발 요청을 운영 요청과 혼동하지 않는다.
 
 ### loading 종료 함수를 왜 요청별로 보관했나?
 
@@ -62,6 +65,7 @@ AI는 저장소 코드 탐색, 테스트 구성 초안, 반복별 측정 JSON �
 - 최종 로컬 결과: 커밋 대상 Frontend Jest 33 suites/199 tests 통과, lint와 CRA production build 통과, Django 285개 중 284개 통과/1 skip, system check와 Ruff 통과.
 - PR #1의 검증 HEAD `6c19add099fc23a03028b714c80711dbf0b59a9d` CI #82와 이를 기록한 문서 전용 HEAD `4837548cb6b3a1d5c87c22db712c11ed3531ea8b` CI #83에서 Frontend, Backend, Browser E2E and accessibility 세 job이 모두 성공했다. 두 결과는 pull_request 이벤트의 HEAD 기준이며 merge commit 전용 결과와 구분했다.
 - 이후 기존 PR HEAD `94e595d084a3882f6931821b60b23721cb146795`의 CI #84 (`47017903059`)도 세 job 모두 성공했다. 측정 JSON의 build 경로는 실제 로컬 경로가 아닌 `baseline/frontend/build`, `candidate/frontend/build` 익명 라벨로 표시하며, 이전 측정값은 다시 생성하지 않았다.
+- 그 후 현재 branch HEAD `50aabce8bf1b5268556ef84fa0ee9df728556103`는 문서 전용 commit으로 진행됐으며, 해당 SHA와 일치하는 GitHub Actions run은 확인하지 못했다. 따라서 #84 성공을 현재 HEAD의 CI 성공으로 표현하지 않는다. 비교 기준 SHA와 날짜 정정, stale session 응답 경쟁 회귀 수정은 [Prompt 11 추가 분석](prompt11-deep-analysis-2026-12.md)을 참고한다.
 - 기존 Profiler 기록은 개발 빌드 1회 탐색 자료로 유지한다. 차트 병목이나 렌더링 성능 향상을 입증하는 근거로 사용하지 않는다.
 
 팀 프로젝트 당시 공통 UI 및 병해충·토양검정 기여와 2026년 수익 예측 개인 후속 개선을 구분한다. 요청 횟수 실험을 응답 시간, 운영 API 가용성, 사용자 성과 또는 모델 정확도로 확대 해석하지 않는다.
