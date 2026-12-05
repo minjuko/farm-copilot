@@ -69,3 +69,7 @@ AI는 저장소 코드 탐색, 테스트 구성 초안, 반복별 측정 JSON �
 - 기존 Profiler 기록은 개발 빌드 1회 탐색 자료로 유지한다. 차트 병목이나 렌더링 성능 향상을 입증하는 근거로 사용하지 않는다.
 
 팀 프로젝트 당시 공통 UI 및 병해충·토양검정 기여와 2026년 수익 예측 개인 후속 개선을 구분한다. 요청 횟수 실험을 응답 시간, 운영 API 가용성, 사용자 성과 또는 모델 정확도로 확대 해석하지 않는다.
+
+## Prompt 14 stale-response guard 대조 검증 (2026-12)
+
+프로젝트 이후 개인 후속 검증에서 `useSessionDetails`의 sequence guard를 임시 격리 checkout으로 제거해 회귀 테스트를 실행했다. guard가 없을 때 5개 테스트가 모두 실패했고, 현재 guard 적용 버전에서는 5/5 통과했다. 검증 대상은 stale route 응답이 화면 상태나 unmount 이후 인증 이동을 덮는 결함이다. 이는 HTTP 취소나 추가 제품 성과를 뜻하지 않는다. 전체 Frontend 회귀에서는 기존 미추적 보호 `useSoilAnalysis.test.js`의 mock 불일치로 5개 테스트가 실패했으며 이를 통과로 표현하지 않는다. Chart.js 실제 브라우저 비용은 측정하지 않아 최적화 성과로 주장하지 않는다. 원본과 테스트 결과는 `docs/prompt14-regression-results-2026-12.md`에 기록했다.
