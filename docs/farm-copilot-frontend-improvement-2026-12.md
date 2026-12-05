@@ -74,6 +74,8 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 
 ## 2차 최종 검증 (2026-12-03)
 
+Prompt 11에서 확정한 날짜·CI 대상 SHA와 async 경합 회귀 수정은 [추가 심화 분석](prompt11-deep-analysis-2026-12.md)에 정리했다.
+
 ### Production build 작물 선택지 API 비교
 
 기준 main SHA `d6b744d008eab5e0f39bc3f892fa555aa9af635f`와 후보 애플리케이션 코드 SHA `76796c2646df495c0e523ef64fa31107321ba310`을 각각 CRA production build로 만들었다. 동일 lockfile과 `REACT_APP_API_BASE_URL=http://localhost:8000` 환경을 사용했다. Node 정적 서버는 `/crop-test` 직접 진입에 `index.html`을 반환하는 SPA fallback을 제공했다. 인증·기능 상태·작물 및 지역 API는 Playwright fixture로 처리하고 다른 외부 origin 요청은 차단했다.
@@ -90,6 +92,23 @@ Playwright Chromium, `1280×800`, CRA 개발 서버, 동일 fixture와 사용자
 해당 fixture 흐름에서 총 요청은 3회에서 1회로 줄었다(2회 감소, 66.7%). 이는 요청 횟수 결과이며 응답 시간, 외부 API 가용성 또는 운영 사용자 성과를 뜻하지 않는다. production에서는 StrictMode 개발 effect 재실행이 없어 초기 조회는 양쪽 모두 1회였다. 기존 개발 측정 JSON은 유지했고 production 원본은 [crop-options-production.json](farm-copilot-measurements/crop-options-production.json)에 저장했다. 재현 스크립트는 [measure-production-crop-options.mjs](../frontend/e2e/measure-production-crop-options.mjs)이며 원본에 SHA, 도구 버전, fixture, 명령, 시간 및 10개 반복 결과를 기록했다.
 
 원본의 `buildPathLabel` 값은 `baseline/frontend/build`, `candidate/frontend/build`라는 익명 비교 라벨이며 실제 파일 경로가 아니다. 원래 production 측정 시각·SHA·도구 버전·fixture·반복별 횟수와 요약은 보존했다. 재현 스크립트는 로컬에서 실제 전달된 build 경로로 서버를 실행하지만 결과 JSON에는 위 라벨만 기록한다. 수정은 기존 측정 결과를 다시 실행하거나 재구성한 것이 아니다.
+
+### 초기 팀 코드와 현재 코드 비교 (Baseline A)
+
+2024-07-25 팀 저장소 프론트엔드 tag `ffc2bf5567ff399e08bc3771087287afac82341b`와 현재 개선 코드 `76796c2646df495c0e523ef64fa31107321ba310`에서 공통 작물 선택 흐름을 비교했다. 2024 코드의 `/croptest`와 현재 `/crop-test`는 경로 및 인증 구현이 다르지만, 면적·지역·작물 선택 → 작물 추가 → 삭제 → 다른 작물 재추가의 사용자 동작과 `GET /prediction/get_crop_names/` endpoint는 공통이다. 양쪽 모두 인증·작물·지역 응답을 같은 fixture로 제공했고 외부 origin은 차단했다.
+
+별도 historical snapshot 디렉터리에서 당시 `package-lock.json`으로 `npm ci`와 CRA production build를 성공시켰다. 두 앱은 같은 Node `v22.20.0`, npm `10.9.3`, Chromium `156.0.8078.4`, Playwright `1.64.1`, 1280×800 조건을 사용했다. 5회씩 실행하고 baseline/candidate 실행 순서를 회차마다 교차했다. 측정 원본은 [2024→2026 반복 JSON](farm-copilot-measurements/crop-options-2024-vs-2026.json), 재현 스크립트는 [measure-2024-crop-options.mjs](../frontend/e2e/measure-2024-crop-options.mjs)다.
+
+| 동일 사용자 흐름의 작물 선택지 API | 2024 팀 종료 코드 | 2026 개선 코드 |
+| --- | ---: | ---: |
+| 첫 화면 진입 | 1회 | 1회 |
+| 첫 작물 추가 | +1회 | +0회 |
+| 삭제 후 다른 작물 재추가 | +1회 | +0회 |
+| 총계 중앙값 / 범위 (5회) | 3 / 3–3 | 1 / 1–1 |
+
+공통 흐름에서 선택지 API 요청은 2회 줄었고 66.7% 감소했다. 2024년 코드는 각 작물 추가 후 같은 endpoint를 다시 호출했다. 현재 코드는 첫 화면에서 선택지를 받은 뒤 작물 변경은 클라이언트 상태로 처리하므로 재조회하지 않는다. 이 수치는 endpoint 호출 개수이며 응답 지연, 전체 앱 성능, 운영 API 또는 사용자 체감의 개선을 의미하지 않는다.
+
+CRA build 출력의 main JavaScript gzip 크기는 2024 코드 267.88 kB, 현재 코드 286.8 kB였다. 두 시점은 lockfile, 앱 기능 및 포함된 의존성이 달라 전체 번들 차이를 API 수정의 효과로 귀속하지 않는다. 특히 현재 코드는 기능·공통 UI·검증을 추가한 앱 전체이므로 번들 크기는 개선 주장에 사용하지 않는다. 2024 build는 6개 ESLint 경고로 빌드를 마쳤고, 당시 dependency install audit은 75개 취약점(critical 5, high 39, moderate 17, low 14)을 보고했다. 이는 보존한 historical dependency snapshot의 상태이며 현재 dependency audit과 구분한다.
 
 ### LoadingProvider와 테스트 계약
 
