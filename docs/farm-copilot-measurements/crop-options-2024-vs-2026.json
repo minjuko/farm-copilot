@@ -1,0 +1,163 @@
+{
+  "measuredAt": "2026-12-04T09:19:07.182Z",
+  "repository": "https://github.com/minjuko/farm-copilot",
+  "measurement": "2024 team-end to 2026 candidate CRA production bundles; common crop selection flow; Playwright Chromium",
+  "baselineSha": "ffc2bf5567ff399e08bc3771087287afac82341b",
+  "candidateSha": "76796c2646df495c0e523ef64fa31107321ba310",
+  "tooling": {
+    "node": "v22.20.0",
+    "npm": "10.9.3",
+    "chromium": "156.0.8078.4",
+    "playwright": "1.64.1",
+    "command": "npm ci && npm run build (each source tree); node frontend/e2e/measure-2024-crop-options.mjs <2024-build> <current-build> <output.json>",
+    "viewport": "1280x800",
+    "repetitions": 5,
+    "context": "fresh Playwright BrowserContext per run; baseline and candidate order alternated; no storage state or cache reuse"
+  },
+  "fixture": {
+    "authenticated": {
+      "is_authenticated": true,
+      "username": "fixture-user",
+      "user_id": 5
+    },
+    "capabilities": {
+      "soil": {
+        "available": true
+      },
+      "prediction": {
+        "available": true
+      },
+      "detection": {
+        "available": true
+      }
+    },
+    "crops": [
+      "감자",
+      "고구마",
+      "양파"
+    ],
+    "regions": [
+      "강원특별자치도 춘천시"
+    ]
+  },
+  "server": "Node static servers with SPA fallback; localhost:8000 API endpoints intercepted; all other origins aborted",
+  "metric": "count of GET /prediction/get_crop_names/ requests; excludes auth, capability, region, and all other endpoints",
+  "calculation": "per-run request count; median of five runs; discrete middle observation; range is min/max",
+  "baseline": {
+    "codeSha": "ffc2bf5567ff399e08bc3771087287afac82341b",
+    "routePath": "/croptest",
+    "runs": [
+      {
+        "repetition": 1,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 2,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 3,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 4,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      },
+      {
+        "repetition": 5,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 1,
+        "secondAdditionAfterRemovalDelta": 1,
+        "totalCropOptionRequests": 3
+      }
+    ],
+    "summary": {
+      "initialLookupMedian": 1,
+      "firstAdditionDeltaMedian": 1,
+      "secondAdditionAfterRemovalDeltaMedian": 1,
+      "totalMedian": 3,
+      "totalRange": [
+        3,
+        3
+      ]
+    }
+  },
+  "candidate": {
+    "codeSha": "76796c2646df495c0e523ef64fa31107321ba310",
+    "routePath": "/crop-test",
+    "runs": [
+      {
+        "repetition": 1,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 2,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 3,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 4,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      },
+      {
+        "repetition": 5,
+        "freshBrowserContext": true,
+        "initialLookupRequests": 1,
+        "firstAdditionDelta": 0,
+        "secondAdditionAfterRemovalDelta": 0,
+        "totalCropOptionRequests": 1
+      }
+    ],
+    "summary": {
+      "initialLookupMedian": 1,
+      "firstAdditionDeltaMedian": 0,
+      "secondAdditionAfterRemovalDeltaMedian": 0,
+      "totalMedian": 1,
+      "totalRange": [
+        1,
+        1
+      ]
+    }
+  },
+  "limitations": [
+    "The 2024 and 2026 apps use different route paths and authentication implementations; both were set to an authenticated fixture state.",
+    "This is a common interaction comparison, not an identical-source or production-service comparison.",
+    "Only crop-option request count is measured; response time, model inference, other endpoints, and user-perceived speed are excluded."
+  ]
+}
