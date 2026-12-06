@@ -67,6 +67,7 @@
 - **수익 분석 관련 기여:** 수익 예측 기능은 다른 팀원이 먼저 구현했으며, 이후 개인 개선 과정에서 관련 화면·API 연동과 검증을 보완했습니다.
 - **개인 개선 — 보안:** 진단 이미지를 비공개 저장하고 세션 인증·소유권 검증을 보강했습니다.
 - **개인 개선 — 안정성:** 외부 API 응답 계약과 운영 설정, YOLO·챗봇 준비 상태 및 오류 경계를 검증했습니다.
+- **개인 개선 — 비동기 처리:** 요청 식별자로 늦은 응답을 차단하고, 작물 선택지를 재사용해 API 요청을 회당 3→1회 줄였습니다.
 - **개인 개선 — 품질:** Jest·Django·Playwright·axe 및 GitHub Actions 기반 회귀 검증을 보강했습니다.
 
 구조와 인증 흐름은 [아키텍처 문서](docs/ARCHITECTURE.md)를 참고하세요.
@@ -102,11 +103,10 @@ npm start
 
 ## 테스트 및 검증
 
-최종 PR HEAD 기준 로컬 검증은 React Jest **33 suites / 199 tests**, Django **285개 중 284개 통과·1개 skip**, Browser E2E **45개 중 43개 통과·2개 skip**입니다. Frontend lint와 production build, Django check, Ruff도 통과했습니다. skip은 통과 수에 포함하지 않았으며, 미추적 로컬 전용 테스트는 Jest 결과에서 제외했습니다. GitHub Actions [run #84](https://github.com/minjuko/farm-copilot/actions/runs/47017903059)에서 Frontend, Backend, Browser E2E and accessibility 세 job이 모두 성공했습니다.
-
-2026-12 개인 후속 개선의 production fixture 흐름에서 작물 선택지 API 요청 합계는 기준 3회에서 후보 1회로 줄었습니다. 같은 흐름을 각 5회 실행했고, 이는 개발 StrictMode 측정(4회→2회)과 별도 결과입니다. 토양 화면 이탈 후 Provider 로딩 정리도 성공·실패·동시 요청 통합 테스트로 검증했습니다. 이 수치는 고정 fixture의 요청 횟수이며 응답 시간이나 운영 사용자 성과를 뜻하지 않습니다.
-
-작업 범위와 반복별 원본은 [프론트엔드 개선 기록](docs/farm-copilot-frontend-improvement-2026-12.md), [개발 fixture 요약](docs/farm-copilot-measurements/crop-options-summary.json), [production 반복 측정](docs/farm-copilot-measurements/crop-options-production.json), [채용 근거 및 면접 설명](docs/farm-copilot-career-evidence.md)에 있습니다. Production 의존성 audit에서 React Router 경로 취약점이 보고되어 별도 major 버전 업데이트 검토가 필요합니다.
+- Jest·Django 테스트, Playwright E2E 및 axe-core 접근성 자동 검사
+- Frontend lint·production build, Django check, Ruff를 CI에서 검증
+- [프론트엔드 개선 기록](docs/farm-copilot-frontend-improvement-2026-12.md) · [후속 개선 PR](https://github.com/minjuko/farm-copilot/pull/2)
+- 의존성 감사 및 후속 업데이트 과제는 개선 기록 참고
 
 ## 공개 Git 이력의 자격증명 안내
 
